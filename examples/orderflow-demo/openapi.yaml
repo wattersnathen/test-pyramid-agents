@@ -1,0 +1,145 @@
+openapi: 3.1.0
+info:
+  title: OrderFlow Checkout API
+  version: 1.0.0
+  description: Polyglot 4-layer Testing Pyramid demo backend written in Go.
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Service health check
+      tags: [system]
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/products:
+    get:
+      operationId: listProducts
+      summary: List catalog products with current stock
+      tags: [catalog]
+      responses:
+        "200":
+          description: Array of catalog products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+    post:
+      operationId: upsertProduct
+      summary: Seed or update a product SKU for catalog & testing
+      tags: [catalog]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Product"
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "400":
+          description: Invalid product payload
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /api/orders:
+    post:
+      operationId: createOrder
+      summary: Create a checkout order with promo discount and region tax
+      tags: [checkout]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderRequest"
+      responses:
+        "201":
+          description: Order created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderResponse"
+        "400":
+          description: Invalid cart items or unknown promo code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Insufficient inventory for requested SKU
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+    Product:
+      type: object
+      required: [sku, name, priceCents, stock]
+      properties:
+        sku:
+          type: string
+        name:
+          type: string
+        priceCents:
+          type: integer
+        stock:
+          type: integer
+    ProductListResponse:
+      type: object
+      required: [products]
+      properties:
+        products:
+          type: array
+    CreateOrderRequest:
+      type: object
+      required: [region, items]
+      properties:
+        idempotencyKey:
+          type: string
+        region:
+          type: string
+        promoCode:
+          type: string
+        items:
+          type: array
+    OrderResponse:
+      type: object
+      required: [orderId, status, subtotalCents, discountCents, taxCents, totalCents]
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+        subtotalCents:
+          type: integer
+        discountCents:
+          type: integer
+        taxCents:
+          type: integer
+        totalCents:
+          type: integer
+    ErrorResponse:
+      type: object
+      required: [error, code]
+      properties:
+        error:
+          type: string
+        code:
+          type: string

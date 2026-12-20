@@ -1,0 +1,45 @@
+# Example LiteLLM Proxy configuration for test-pyramid-agents
+# Maps role-based model aliases (planner, coder, advisor, embeddings) to
+# open-weight models (Qwen / Ollama / vLLM) or frontier providers.
+#
+# Run locally:
+#   litellm --config litellm.config.example.yaml --port 4000
+
+model_list:
+  # Role: planner (test-planner, test-signoff) — structured reasoning & pyramid allocation
+  - model_name: planner
+    litellm_params:
+      model: ollama/qwen2.5:14b-instruct
+      api_base: http://localhost:11434
+      # Frontier alternative:
+      # model: anthropic/claude-sonnet-4-20250514
+      # api_key: os.environ/ANTHROPIC_API_KEY
+
+  # Role: coder (test-generator) — fast test/fixture code generation
+  - model_name: coder
+    litellm_params:
+      model: ollama/qwen2.5-coder:14b
+      api_base: http://localhost:11434
+      # Frontier alternative:
+      # model: openai/gpt-4.1
+      # api_key: os.environ/OPENAI_API_KEY
+
+  # Role: advisor (test-reviewer, test-triager, offline YAML seed extractor)
+  - model_name: advisor
+    litellm_params:
+      model: ollama/qwen2.5:32b-instruct
+      api_base: http://localhost:11434
+      # Frontier alternative:
+      # model: gemini/gemini-2.5-pro
+      # api_key: os.environ/GEMINI_API_KEY
+
+  # Optional hybrid-retrieval embeddings (omit to use zero-infra SQLite FTS5)
+  - model_name: text-embedding-3-small
+    litellm_params:
+      model: ollama/nomic-embed-text
+      api_base: http://localhost:11434
+
+litellm_settings:
+  drop_params: true
+  num_retries: 2
+  request_timeout: 120

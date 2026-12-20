@@ -1,0 +1,30 @@
+{
+  "name": "@tpa/cli",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "tpa": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@tpa/adapters": "workspace:*",
+    "@tpa/core": "workspace:*",
+    "@tpa/gates": "workspace:*",
+    "@tpa/kg": "workspace:*",
+    "@tpa/kg-ingestors": "workspace:*",
+    "@tpa/mcp-server": "workspace:*",
+    "@tpa/runtime": "workspace:*"
+  }
+}

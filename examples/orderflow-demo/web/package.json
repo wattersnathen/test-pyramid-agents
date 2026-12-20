@@ -1,0 +1,23 @@
+{
+  "name": "orderflow-demo-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 14173 --strictPort",
+    "test:unit": "vitest run tests/unit",
+    "test:component": "vitest run tests/component",
+    "test:contract": "vitest run tests/contract",
+    "test:vitest": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@playwright/test": "^1.51.1",
+    "happy-dom": "^17.4.4",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.5",
+    "vitest": "^3.0.9",
+    "yaml": "^2.7.0"
+  }
+}

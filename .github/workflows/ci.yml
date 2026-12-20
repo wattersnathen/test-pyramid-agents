@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  toolkit-and-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - run: pnpm install --frozen-lockfile || pnpm install
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - name: Ingest OrderFlow Demo Knowledge Graph
+        run: pnpm demo:ingest
+
+      - name: Run Deterministic Quality & Pyramid Balance Gates on Demo
+        run: pnpm demo:gates
+
+      - name: Run OrderFlow Go Backend Tests (Layers 1 & 2)
+        run: pnpm tpa test run --runner go-backend --cwd examples/orderflow-demo
+
+      - name: Run OrderFlow Web Unit, Component & OpenAPI Contract Tests (Layers 1-3)
+        run: pnpm tpa test run --runner web-vitest --cwd examples/orderflow-demo

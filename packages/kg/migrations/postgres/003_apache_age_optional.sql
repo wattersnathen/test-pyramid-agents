@@ -1,0 +1,13 @@
+-- Optional Apache AGE Cypher graph projection for large multi-team deployments.
+-- Run only if the Apache AGE extension is installed in your Postgres cluster.
+--
+-- CREATE EXTENSION IF NOT EXISTS age;
+-- LOAD 'age';
+-- SET search_path = ag_catalog, "$user", public;
+-- SELECT create_graph('tpa_kg');
+--
+-- Example Cypher impact query once nodes/edges are projected:
+-- SELECT * FROM cypher('tpa_kg', $$
+--   MATCH (e:Endpoint {name: 'POST /orders'})<-[:COVERS_ENDPOINT|IMPACTS*1..3]-(t:TestCase)
+--   RETURN t.name, t.layer, t.filePath
+-- $$) AS (name agtype, layer agtype, file_path agtype);

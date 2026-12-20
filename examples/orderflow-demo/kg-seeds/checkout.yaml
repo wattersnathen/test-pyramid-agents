@@ -1,0 +1,77 @@
+seedVersion: "1.0"
+domain: checkout
+status: verified
+owner: orderflow-qa
+
+testVectors:
+  - id: promo-vip20-ca
+    name: VIP20 promo with California tax
+    summary: 20% discount applied before 8.25% CA sales tax
+    tags: [promo, vip, tax, california]
+    recommendedLayer: unit
+    inputs:
+      subtotalCents: 10000
+      promoCode: VIP20
+      region: US-CA
+    expected:
+      discountCents: 2000
+      taxCents: 660
+      totalCents: 8660
+
+  - id: promo-flat500-taxfree
+    name: FLAT500 promo in Oregon (tax-free)
+    summary: Flat $5.00 off with 0% sales tax in US-OR
+    tags: [promo, tax-free, oregon]
+    recommendedLayer: unit
+    inputs:
+      subtotalCents: 2500
+      promoCode: FLAT500
+      region: US-OR
+    expected:
+      discountCents: 500
+      taxCents: 0
+      totalCents: 2000
+
+  - id: invalid-promo-400
+    name: Unknown promo code contract error
+    summary: Submitting an unrecognized promo code returns HTTP 400 INVALID_PROMO
+    tags: [promo, error-contract]
+    recommendedLayer: contract
+    inputs:
+      promoCode: EXPIRED99
+    expected:
+      httpStatus: 400
+      code: INVALID_PROMO
+
+personas:
+  - id: vip-ca-buyer
+    name: VIP California Shopper
+    summary: Standard high-value checkout persona in US-CA eligible for VIP20
+    tags: [vip, california]
+    attributes:
+      region: US-CA
+      promoCode: VIP20
+
+apiSeedingRecipes:
+  - id: seed-demo-sku
+    name: Seed In-Stock Mechanical Keyboard SKU
+    summary: Seeds SKU-KB-01 via POST /api/products before creating checkout orders
+    targetEndpoints:
+      - "POST /api/orders"
+    steps:
+      - method: POST
+        path: /api/products
+        body:
+          sku: SKU-KB-01
+          name: Mechanical Keyboard
+          priceCents: 10000
+          stock: 5
+
+domainRules:
+  - id: discount-before-tax
+    name: Promo Discount Applied Before Tax
+    summary: All percentage and flat discounts reduce taxable subtotal before regional tax calculation.
+    constraints:
+      - Discount never exceeds subtotal (floor at 0 cents)
+      - Tax rounds half-up to nearest integer cent
+      - Idempotency-Key retries return the original order without decrementing inventory twice

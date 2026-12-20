@@ -1,0 +1,29 @@
+# Optional Enterprise Knowledge Graph backend (Postgres 16 + pgvector)
+# Default local setup uses zero-infra SQLite + FTS5; use this for shared team KGs.
+#
+# Start:
+#   docker compose -f docker-compose.postgres.yml up -d
+#   psql postgres://tpa:tpa_dev_password@localhost:5432/tpa_kg -f packages/kg/migrations/postgres/001_core_tables.sql
+#   psql postgres://tpa:tpa_dev_password@localhost:5432/tpa_kg -f packages/kg/migrations/postgres/002_pgvector.sql
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: tpa-kg-postgres
+    environment:
+      POSTGRES_USER: tpa
+      POSTGRES_PASSWORD: tpa_dev_password
+      POSTGRES_DB: tpa_kg
+    ports:
+      - "5432:5432"
+    volumes:
+      - tpa_kg_pgdata:/var/lib/postgresql/data
+      - ./packages/kg/migrations/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tpa -d tpa_kg"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  tpa_kg_pgdata:

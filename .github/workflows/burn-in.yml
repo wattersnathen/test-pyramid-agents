@@ -1,0 +1,38 @@
+name: Test Pyramid Burn-In
+
+on:
+  workflow_dispatch:
+    inputs:
+      layers:
+        description: "Comma-separated pyramid layers to burn in (unit,integration,contract,e2e)"
+        required: false
+        default: "unit,integration,contract"
+      iterations:
+        description: "Number of repeated executions to detect flakiness"
+        required: false
+        default: "3"
+
+jobs:
+  burn-in:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: pnpm install && pnpm build
+      - name: Execute Burn-In Iterations
+        shell: bash
+        run: |
+          ITERATIONS="${{ inputs.iterations }}"
+          for i in $(seq 1 "$ITERATIONS"); do
+            echo "=== Burn-in iteration $i / $ITERATIONS ==="
+            pnpm tpa test run --runner go-backend --cwd examples/orderflow-demo
+            pnpm tpa test run --runner web-vitest --cwd examples/orderflow-demo
+          done

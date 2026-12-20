@@ -1,0 +1,107 @@
+{
+  "$schema": "./schemas/tpa.config.schema.json",
+  "project": {
+    "name": "my-service",
+    "rootDir": "."
+  },
+  "models": {
+    "planner": {
+      "provider": "openai-compatible",
+      "baseUrl": "http://localhost:4000/v1",
+      "model": "planner",
+      "apiKeyEnv": "TPA_LLM_API_KEY",
+      "temperature": 0.1,
+      "maxTokens": 2048
+    },
+    "coder": {
+      "provider": "openai-compatible",
+      "baseUrl": "http://localhost:4000/v1",
+      "model": "coder",
+      "apiKeyEnv": "TPA_LLM_API_KEY",
+      "temperature": 0.1,
+      "maxTokens": 4096
+    },
+    "advisor": {
+      "provider": "openai-compatible",
+      "baseUrl": "http://localhost:4000/v1",
+      "model": "advisor",
+      "apiKeyEnv": "TPA_LLM_API_KEY",
+      "temperature": 0.1,
+      "maxTokens": 2048
+    },
+    "embeddings": {
+      "enabled": false,
+      "baseUrl": "http://localhost:4000/v1",
+      "model": "text-embedding-3-small",
+      "apiKeyEnv": "TPA_LLM_API_KEY",
+      "dimensions": 1536
+    }
+  },
+  "kg": {
+    "backend": "sqlite",
+    "sqlitePath": ".tpa/kg.sqlite",
+    "postgresUrlEnv": "TPA_POSTGRES_URL",
+    "enableApacheAge": false,
+    "sources": {
+      "openapi": ["openapi.yaml"],
+      "testGlobs": ["**/*.test.ts", "**/*.spec.ts", "**/*_test.go"],
+      "goldenSeeds": ["kg-seeds/**/*.yaml"],
+      "docs": ["docs/**/*.md"]
+    },
+    "decay": {
+      "halfLifeDays": 90,
+      "pruneBelowConfidence": 0.15
+    }
+  },
+  "pyramidPolicy": {
+    "maxE2eShare": 0.15,
+    "minUnitPlusIntegrationShare": 0.65,
+    "requireE2eJustification": true,
+    "enforceOnGates": true
+  },
+  "runners": [
+    {
+      "id": "go-backend",
+      "adapter": "go-test",
+      "cwd": "backend-go",
+      "layers": ["unit", "integration"]
+    },
+    {
+      "id": "web-vitest",
+      "adapter": "vitest",
+      "cwd": "web",
+      "layers": ["unit", "integration", "contract"]
+    },
+    {
+      "id": "web-e2e",
+      "adapter": "playwright",
+      "cwd": "web",
+      "layers": ["e2e"]
+    }
+  ],
+  "gates": {
+    "commands": [
+      { "name": "typecheck", "command": "pnpm typecheck", "cwd": "." }
+    ],
+    "enableAstChecks": true,
+    "enableDryChecks": true,
+    "enablePyramidBalance": true
+  },
+  "issueTracker": {
+    "provider": "github-issues",
+    "repo": "owner/repo",
+    "defaultLabels": ["bug", "tpa-triaged"]
+  },
+  "ci": {
+    "provider": "github-actions",
+    "repo": "owner/repo",
+    "burnInWorkflow": "burn-in.yml",
+    "defaultRef": "main"
+  },
+  "limits": {
+    "maxReviewLoops": 3,
+    "maxTriageLoops": 2,
+    "maxStepToolCalls": 25,
+    "maxResponseBytes": 3800
+  }
+}

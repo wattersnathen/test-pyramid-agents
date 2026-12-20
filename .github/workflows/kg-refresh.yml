@@ -1,0 +1,29 @@
+name: Knowledge Graph Incremental Refresh
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1" # Weekly Monday 06:00 UTC confidence decay & refresh
+  workflow_dispatch:
+
+jobs:
+  kg-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install && pnpm build
+      - name: Incremental KG Ingestion
+        run: pnpm tpa kg ingest --diff HEAD~1 --cwd examples/orderflow-demo
+      - name: Apply Confidence & Staleness Decay
+        run: pnpm tpa kg decay --cwd examples/orderflow-demo
+      - name: Print KG & Pyramid Status
+        run: pnpm tpa kg status --cwd examples/orderflow-demo

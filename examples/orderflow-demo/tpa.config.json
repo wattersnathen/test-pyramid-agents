@@ -1,0 +1,54 @@
+{
+  "project": {
+    "name": "orderflow-demo",
+    "rootDir": "."
+  },
+  "kg": {
+    "backend": "sqlite",
+    "sqlitePath": ".tpa/kg.sqlite",
+    "sources": {
+      "openapi": ["openapi.yaml"],
+      "testGlobs": ["backend-go/**/*_test.go", "web/tests/**/*.test.ts", "web/tests/**/*.spec.ts"],
+      "goldenSeeds": ["kg-seeds/**/*.yaml"],
+      "docs": ["docs/**/*.md"]
+    }
+  },
+  "pyramidPolicy": {
+    "maxE2eShare": 0.15,
+    "minUnitPlusIntegrationShare": 0.65,
+    "requireE2eJustification": true,
+    "enforceOnGates": true
+  },
+  "runners": [
+    {
+      "id": "go-backend",
+      "adapter": "go-test",
+      "cwd": "backend-go",
+      "layers": ["unit", "integration"],
+      "layerPathPatterns": {
+        "unit": ["pricing"],
+        "integration": ["httpapi"]
+      }
+    },
+    {
+      "id": "web-vitest",
+      "adapter": "vitest",
+      "cwd": "web",
+      "layers": ["unit", "integration", "contract"]
+    },
+    {
+      "id": "web-e2e",
+      "adapter": "playwright",
+      "cwd": "web",
+      "layers": ["e2e"]
+    }
+  ],
+  "gates": {
+    "commands": [
+      { "name": "go-vet", "command": "go vet ./...", "cwd": "backend-go" }
+    ],
+    "enableAstChecks": true,
+    "enableDryChecks": true,
+    "enablePyramidBalance": true
+  }
+}
